@@ -2,6 +2,14 @@
 
 import { useState } from "react";
 
+// Most browsers can't open iPhone HEIC photos, so convert them to JPEG.
+async function toReadable(file: File): Promise<File> {
+  const { heicTo, isHeic } = await import("heic-to");
+  if (!(await isHeic(file))) return file;
+  const jpg = await heicTo({ blob: file, type: "image/jpeg", quality: 0.9 });
+  return new File([jpg], "photo.jpg", { type: "image/jpeg" });
+}
+
 // Phone photos are often over Vercel's 4.5 MB request limit, so shrink
 // in the browser first. Crops to 4:3 like the frame will.
 async function shrink(file: File): Promise<Blob> {
@@ -31,6 +39,19 @@ export default function Home() {
   const [password, setPassword] = useState("");
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
+
+  async function pick(picked: File | undefined) {
+    setFile(null);
+    setStatus("");
+    if (!picked) return;
+    setStatus("Reading photo...");
+    try {
+      setFile(await toReadable(picked));
+      setStatus("");
+    } catch {
+      setStatus("Could not read that image.");
+    }
+  }
 
   async function send() {
     if (!file) return;
@@ -62,8 +83,8 @@ export default function Home() {
 
       <input
         type="file"
-        accept="image/*"
-        onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+        accept="image/*,.heic,.heif"
+        onChange={(e) => pick(e.target.files?.[0])}
       />
 
       {file && (
