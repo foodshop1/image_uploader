@@ -148,7 +148,7 @@ void setup() {
 
   SPI.begin(12, 13, 11, 10);  // SCK, MISO, MOSI, CS
   tft.begin();
-  tft.setRotation(1);
+  tft.setRotation(0);
 
   TJpgDec.setJpgScale(1);
   TJpgDec.setSwapBytes(false);
