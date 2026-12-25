@@ -11,22 +11,15 @@ async function toReadable(file: File): Promise<File> {
 }
 
 // Phone photos are often over Vercel's 4.5 MB request limit, so shrink
-// in the browser first. Keeps the whole photo, with black bars if needed.
+// in the browser first. No cropping or padding here; the server does that.
 async function shrink(file: File): Promise<Blob> {
   const bmp = await createImageBitmap(file, { imageOrientation: "from-image" });
-  const W = 640;
-  const H = 960;
-  const scale = Math.min(W / bmp.width, H / bmp.height);
-  const w = bmp.width * scale;
-  const h = bmp.height * scale;
+  const scale = Math.min(1, 1280 / Math.max(bmp.width, bmp.height));
 
   const canvas = document.createElement("canvas");
-  canvas.width = W;
-  canvas.height = H;
-  const ctx = canvas.getContext("2d")!;
-  ctx.fillStyle = "black";
-  ctx.fillRect(0, 0, W, H);
-  ctx.drawImage(bmp, (W - w) / 2, (H - h) / 2, w, h);
+  canvas.width = Math.round(bmp.width * scale);
+  canvas.height = Math.round(bmp.height * scale);
+  canvas.getContext("2d")!.drawImage(bmp, 0, 0, canvas.width, canvas.height);
 
   return new Promise((resolve, reject) =>
     canvas.toBlob(
@@ -96,10 +89,8 @@ export default function Home() {
             src={URL.createObjectURL(file)}
             alt="preview"
             style={{
-              width: "100%",
-              aspectRatio: "2 / 3",
-              objectFit: "contain",
-              background: "black",
+              maxWidth: "100%",
+              maxHeight: 400,
               borderRadius: 8,
             }}
           />
