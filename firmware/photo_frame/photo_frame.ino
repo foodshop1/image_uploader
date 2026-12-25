@@ -8,7 +8,7 @@
 #include <TJpg_Decoder.h>     // "TJpg_Decoder" by Bodmer
 
 // CHANGE THIS to your Vercel address
-#define IMAGE_URL "https://YOUR-PROJECT.vercel.app/api/latest"
+#define IMAGE_URL "https://imageuploader-one.vercel.app/api/latest"
 
 #define TFT_CS      10
 #define TFT_DC       9
