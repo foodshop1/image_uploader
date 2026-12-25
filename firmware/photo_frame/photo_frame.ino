@@ -4,7 +4,7 @@
 #include <WiFiManager.h>      // "WiFiManager" by tzapu
 #include <SPI.h>
 #include <Adafruit_GFX.h>
-#include <Adafruit_ST7796S.h>  // "Adafruit ST7735 and ST7789 Library"
+#include <Adafruit_ILI9341.h>
 #include <TJpg_Decoder.h>     // "TJpg_Decoder" by Bodmer
 
 // CHANGE THIS to your Vercel address
@@ -20,7 +20,7 @@ const uint32_t CHECK_EVERY   = 5UL * 60UL * 1000UL;   // 5 minutes
 const uint32_t RETRY_EVERY   = 30UL * 1000UL;         // after a failure
 const size_t   MAX_JPG_BYTES = 200 * 1024;
 
-Adafruit_ST7796S tft(TFT_CS, TFT_DC, TFT_RST);
+Adafruit_ILI9341 tft(TFT_CS, TFT_DC, TFT_RST);
 String   lastEtag;            // tag of the photo on screen
 uint32_t nextCheck = 0;
 uint32_t buttonDownSince = 0;
@@ -51,9 +51,9 @@ bool drawBlock(int16_t x, int16_t y, uint16_t w, uint16_t h, uint16_t* bitmap) {
 }
 
 void showText(const char* text) {
-  tft.fillScreen(ST77XX_BLACK);
+  tft.fillScreen(ILI9341_BLACK);
   tft.setTextSize(2);
-  tft.setTextColor(ST77XX_WHITE);
+  tft.setTextColor(ILI9341_WHITE);
   tft.setCursor(0, 20);
   tft.println(text);
 }
@@ -117,7 +117,7 @@ void checkForImage() {
   http.end();
 
   if (written > 0) {
-    tft.fillScreen(ST77XX_BLACK);   // clear old text and pictures
+    tft.fillScreen(ILI9341_BLACK);   // clear old text and pictures
     TJpgDec.drawJpg(0, 0, buf, out.len);
     lastEtag = newTag;
     nextCheck = millis() + CHECK_EVERY;
@@ -148,7 +148,7 @@ void setup() {
   pinMode(BOOT_BUTTON, INPUT_PULLUP);
 
   SPI.begin(12, 13, 11, 10);  // SCK, MISO, MOSI, CS
-  tft.init(320, 480, 0, 0, ST7796S_BGR);
+  tft.begin();
   tft.setRotation(0);
 
   TJpgDec.setJpgScale(1);
