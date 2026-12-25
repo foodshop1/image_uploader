@@ -20,7 +20,7 @@ export async function POST(req: Request) {
   // because the ESP's decoder can't read progressive ones.
   const input = Buffer.from(await file.arrayBuffer());
   const jpg = await sharp(input)
-    .resize(240, 320, { fit: "cover" })
+    .resize(320, 480, { fit: "cover" })
     .jpeg({ quality: 85, progressive: false })
     .toBuffer();
 

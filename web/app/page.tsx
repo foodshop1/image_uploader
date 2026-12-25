@@ -14,8 +14,8 @@ async function toReadable(file: File): Promise<File> {
 // in the browser first. Keeps the whole photo, with black bars if needed.
 async function shrink(file: File): Promise<Blob> {
   const bmp = await createImageBitmap(file, { imageOrientation: "from-image" });
-  const W = 480;
-  const H = 640;
+  const W = 640;
+  const H = 960;
   const scale = Math.min(W / bmp.width, H / bmp.height);
   const w = bmp.width * scale;
   const h = bmp.height * scale;
@@ -97,7 +97,7 @@ export default function Home() {
             alt="preview"
             style={{
               width: "100%",
-              aspectRatio: "3 / 4",
+              aspectRatio: "2 / 3",
               objectFit: "contain",
               background: "black",
               borderRadius: 8,
