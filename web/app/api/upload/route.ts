@@ -35,5 +35,11 @@ export async function POST(req: Request) {
     cacheControlMaxAge: 60,
   });
 
+  // A second copy under a unique name, for the History tab.
+  await put(`frame/history/${Date.now()}.jpg`, jpg, {
+    access: "public",
+    contentType: "image/jpeg",
+  });
+
   return NextResponse.json({ ok: true });
 }

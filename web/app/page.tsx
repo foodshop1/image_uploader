@@ -30,11 +30,21 @@ async function shrink(file: File): Promise<Blob> {
   );
 }
 
+
+
 export default function Home() {
   const [file, setFile] = useState<File | null>(null);
   const [password, setPassword] = useState("");
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
+  const [tab, setTab] = useState('upload');
+  const [history, setHistory] = useState<{ url: string; uploadedAt: string }[]>([]);
+
+  async function openHistory() {
+    setTab('history');
+    const res = await fetch("/api/history");
+    if (res.ok) setHistory(await res.json());
+  }
 
   async function pick(picked: File | undefined) {
     setFile(null);
@@ -76,8 +86,16 @@ export default function Home() {
   return (
     <main>
       <h1>Photo frame</h1>
+      <button onClick={() => setTab('upload')} disabled={tab === 'upload'}>
+        Upload
+      </button>
+      <button onClick={openHistory} disabled={tab === 'history'}>
+        History
+      </button>
 
-      <input
+      {tab === 'upload' && (
+        <>
+        <input
         type="file"
         accept="image/*,.heic,.heif"
         onChange={(e) => pick(e.target.files?.[0])}
@@ -112,6 +130,19 @@ export default function Home() {
       </button>
 
       <p>{status}</p>
+        </>
+      )}
+
+      {tab === 'history' && (
+        <>
+          {history.map((h) => (
+            <p key={h.url}>
+              <img src={h.url} alt={h.uploadedAt} style={{ maxWidth: "100%", borderRadius: 8 }} />
+            </p>
+          ))}
+        </>
+      )}
+
     </main>
   );
 }
