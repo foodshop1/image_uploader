@@ -134,13 +134,16 @@ export default function Home() {
       )}
 
       {tab === 'history' && (
-        <>
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginTop: 16 }}>
           {history.map((h) => (
-            <p key={h.url}>
-              <img src={h.url} alt={h.uploadedAt} style={{ maxWidth: "100%", borderRadius: 8 }} />
-            </p>
+            <figure key={h.url} style={{ margin: 0 }}>
+              <img src={h.url} alt={h.uploadedAt} style={{ width: "100%", borderRadius: 8 }} />
+              <figcaption style={{ fontSize: 14 }}>
+                {new Date(h.uploadedAt).toLocaleDateString(undefined, { dateStyle: "medium" })}
+              </figcaption>
+            </figure>
           ))}
-        </>
+        </div>
       )}
 
     </main>
